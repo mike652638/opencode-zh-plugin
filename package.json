@@ -1,6 +1,6 @@
 {
   "name": "opencode-zh-plugin",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "description": "Chinese locale plugin for OpenCode — AI reply localization + TUI slot replacement + slash commands",
   "type": "module",
   "license": "MIT",
@@ -40,7 +40,7 @@
     "prepublishOnly": "npm run build"
   },
   "engines": {
-    "opencode": "^1.18.0"
+    "opencode": ">=1.18.0"
   },
   "devDependencies": {
     "@opencode-ai/plugin": "^1.18.3",

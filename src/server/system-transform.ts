@@ -68,3 +68,33 @@ export function buildSystemTransformHandler(locale: ZhLocale) {
     output.system.unshift(directives[locale])
   }
 }
+
+/**
+ * opencode >= 2.4 session-domain hook names that replaced the legacy
+ * `experimental.chat.system.transform` hook. The legacy hook ran on every chat
+ * request; in 2.4 the session pipeline splits into per-request-kind hooks, so a
+ * plugin must register the injector on each of them to keep parity
+ * (Chinese session titles and compaction summaries included).
+ *
+ * Hook input is `{ system: Array<SystemPart>, messages, tools, ... }` where
+ * `SystemPart` is `{ type: "system", text: string, metadata? }` and the array is
+ * safe to mutate in place (Types.DeepMutable in the plugin SDK).
+ */
+export const SESSION_HOOK_NAMES = ["context", "compaction", "title", "generate"] as const
+
+export interface SessionContextInput {
+  system?: Array<string | { text?: string; [key: string]: unknown }>
+  [key: string]: unknown
+}
+
+export function buildSessionContextInjector(locale: ZhLocale) {
+  return (input: SessionContextInput): void => {
+    const parts = input?.system
+    if (!Array.isArray(parts)) return
+    const already = parts.some((part) =>
+      (typeof part === "string" ? part : part?.text ?? "").includes(TAG),
+    )
+    if (already) return
+    parts.unshift({ type: "system", text: directives[locale] })
+  }
+}
